@@ -1,0 +1,61 @@
+services:
+  postgres:
+    image: postgres:15
+    container_name: eventify-postgres
+    environment:
+      POSTGRES_DB: eventify_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init-scripts:/docker-entrypoint-initdb.d
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d eventify_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Фронтенд с моками (демонстрация)
+  frontend-mocks:
+    build:
+      context: ../booking-ui
+      args:
+        REACT_APP_USE_MOCKS: "true"
+    ports:
+      - "3000:80"
+    profiles:
+      - docker-mocks
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Фронтенд с реальным бэкендом (порт 8080 должен быть свободен)
+  frontend-backend:
+    build:
+      context: ../booking-ui
+      args:
+        REACT_APP_USE_MOCKS: "false"
+        REACT_APP_API_URL: "http://host.docker.internal:8080"
+    ports:
+      - "3000:80"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    profiles:
+      - docker-backend
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+networks:
+  default:
+    name: event-booking-network
+
+volumes:
+  postgres_data:

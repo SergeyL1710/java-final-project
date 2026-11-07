@@ -13,6 +13,12 @@ RUN npm ci --only=production
 # Копируем исходный код
 COPY . .
 
+# Переменные окружения для сборки (могут быть переопределены через build args)
+ARG REACT_APP_USE_MOCKS=true
+ENV REACT_APP_USE_MOCKS=$REACT_APP_USE_MOCKS
+ARG REACT_APP_API_URL=http://localhost:8080
+ENV REACT_APP_API_URL=$REACT_APP_API_URL
+
 # Собираем приложение
 RUN npm run build
 
