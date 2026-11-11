@@ -18,22 +18,6 @@ services:
       timeout: 5s
       retries: 5
 
-  # Фронтенд с моками (демонстрация)
-  frontend-mocks:
-    build:
-      context: ../booking-ui
-      args:
-        REACT_APP_USE_MOCKS: "true"
-    ports:
-      - "3000:80"
-    profiles:
-      - docker-mocks
-    healthcheck:
-      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1/health || exit 1"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-
   # Фронтенд с реальным бэкендом (порт 8080 должен быть свободен)
   frontend-backend:
     build:
