@@ -1,14 +1,6 @@
 package ru.skillbox.eventify.entity;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.FetchType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.MapsId;
-import jakarta.persistence.OneToOne;
-import jakarta.persistence.Table;
-import lombok.AccessLevel;
+import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -20,7 +12,9 @@ import lombok.Setter;
 @NoArgsConstructor
 public class NotificationPreferences {
 
-    /** PK одновременно является FK на users — так моделирована связь 1:1 в БД */
+    /**
+     * PK одновременно является FK на users — так моделирована связь 1:1 в БД
+     */
     @Id
     @Column(name = "user_id")
     private Long userId;

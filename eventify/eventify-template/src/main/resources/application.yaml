@@ -34,3 +34,7 @@ management:
     web:
       exposure:
         include: health,info,metrics
+
+jwt:
+  secret: ${JWT_SECRET:local-dev-secret-key-minimum-32-characters!!}
+  expiration: PT24H
