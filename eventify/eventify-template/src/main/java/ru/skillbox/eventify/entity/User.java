@@ -32,5 +32,13 @@ public class User {
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private OffsetDateTime createdAt;
+
+    @Column(name = "telegram_link_code")
+    private String telegramLinkCode;
+
+    @Column(name = "telegram_link_code_expires_at")
+    private OffsetDateTime telegramLinkCodeExpiresAt;
+
+    private String telegramUsername;
 }
 

@@ -10,6 +10,7 @@ import ru.skillbox.eventify.dto.LoginRequest;
 import ru.skillbox.eventify.dto.RegisterRequest;
 import ru.skillbox.eventify.entity.User;
 import ru.skillbox.eventify.exception.InvalidCredentialsException;
+import ru.skillbox.eventify.exception.RegisterValidationException;
 import ru.skillbox.eventify.exception.UserAlreadyExistsException;
 import ru.skillbox.eventify.repository.UserRepository;
 import ru.skillbox.eventify.security.JwtService;
@@ -28,6 +29,8 @@ public class AuthServiceImpl implements AuthService {
     @Transactional
     public AuthResponse register(RegisterRequest request) {
         log.debug("Регистрация пользователя {}", request.email());
+        validateRegisterRequest(request);
+
         if (userRepository.existsByEmail(request.email())) {
             throw new UserAlreadyExistsException(request.email());
         }
@@ -37,6 +40,16 @@ public class AuthServiceImpl implements AuthService {
         User saved = userRepository.save(user);
         log.info("Пользователь {} зарегистрирован", saved.getEmail());
         return new AuthResponse(jwtService.generateToken(saved), saved.getRole().name());
+    }
+
+    private void validateRegisterRequest(RegisterRequest request) {
+        if (request.email() == null || request.email().isBlank()
+                || !request.email().matches("^[\\w.+-]+@[\\w-]+\\.[\\w.]+$")) {
+            throw new RegisterValidationException("Ошибка валидации логина или пароля");
+        }
+        if (request.password() == null || request.password().length() < 8) {
+            throw new RegisterValidationException("Ошибка валидации логина или пароля");
+        }
     }
 
     @Override

@@ -1,5 +1,6 @@
 package ru.skillbox.eventify.controller;
 
+import ru.skillbox.eventify.exception.RegisterValidationException;
 import tools.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -52,20 +53,23 @@ class AuthControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(
                                 new RegisterRequest("user@example.com", "password123"))))
-                .andExpect(status().isOk())
+                .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.token").value("jwt-token"))
                 .andExpect(jsonPath("$.role").value("USER"));
     }
 
     @Test
-    void registerWithShortPasswordReturns400() throws Exception {
+    void registerWithInvalidDataReturns404() throws Exception {
+        when(authService.register(any(RegisterRequest.class)))
+                .thenThrow(new RegisterValidationException("Ошибка валидации логина или пароля"));
+
         mockMvc.perform(post("/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(
-                                new RegisterRequest("user@example.com", "123"))))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
-                .andExpect(jsonPath("$.details[0].field").value("password"));
+                                new RegisterRequest("bad-email", "123"))))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("NOT_FOUND"))
+                .andExpect(jsonPath("$.message").value("Ошибка валидации логина или пароля"));
     }
 
     @Test

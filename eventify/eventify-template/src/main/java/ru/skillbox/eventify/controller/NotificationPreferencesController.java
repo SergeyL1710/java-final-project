@@ -6,10 +6,12 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 import ru.skillbox.eventify.dto.NotificationPreferencesDto;
 import ru.skillbox.eventify.security.AuthenticatedUserService;
 import ru.skillbox.eventify.service.NotificationPreferencesService;
+import ru.skillbox.eventify.service.TelegramLinkService;
 
 @Tag(name = "User · Notifications", description = "Настройки уведомлений")
 @RestController
@@ -20,6 +22,7 @@ public class NotificationPreferencesController {
 
     private final NotificationPreferencesService preferencesService;
     private final AuthenticatedUserService authenticatedUserService;
+    private final TelegramLinkService telegramLinkService;
 
     @Operation(summary = "Мои настройки уведомлений")
     @GetMapping
@@ -40,6 +43,13 @@ public class NotificationPreferencesController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deletePreferences() {
         preferencesService.deletePreferences(authenticatedUserService.getCurrentUserId());
+    }
+
+    @Operation(summary = "Инициировать привязку Telegram")
+    @PostMapping(value = "/telegram/link", produces = MediaType.TEXT_PLAIN_VALUE)
+    public String initiateTelegramLink() {
+        return telegramLinkService.generateLinkCode(
+                authenticatedUserService.getCurrentUserId());
     }
 }
 

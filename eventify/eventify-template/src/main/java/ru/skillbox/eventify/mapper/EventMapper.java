@@ -13,12 +13,14 @@ public interface EventMapper {
 
     EventResponse toResponse(Event event);
 
+    @Mapping(target = "location", ignore = true)
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "createdAt", ignore = true)
     @Mapping(target = "availableTickets", ignore = true)
         // задаёт сервис: = totalTickets
     Event toEntity(EventCreateRequest request);
 
+    @Mapping(target = "location", ignore = true)
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "createdAt", ignore = true)
     @Mapping(target = "availableTickets", ignore = true)

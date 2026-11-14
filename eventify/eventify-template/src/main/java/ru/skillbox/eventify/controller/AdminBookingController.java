@@ -32,9 +32,9 @@ public class AdminBookingController {
 
     @Operation(summary = "Подтвердить бронирование")
     @PutMapping("/{id}/confirm")
-    public BookingResponse confirmBooking(@PathVariable Long id) {
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void confirmBooking(@PathVariable Long id) {
         bookingService.confirmBooking(id);
-        return bookingService.getBooking(id, null, true);
     }
 
     @Operation(summary = "Удалить бронирование")
