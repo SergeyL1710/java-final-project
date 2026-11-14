@@ -1,82 +1,23 @@
 # Eventify
 
-Проект для управления событиями с использованием Spring Boot и PostgreSQL.
+REST API сервиса бронирования билетов на мероприятия.
 
-## Стек технологий
+## Стек
 
-- Docker
+- Java 21, Spring Boot 4 (Web, Security, Data JPA, Validation, Actuator)
+- PostgreSQL 15 + Flyway-миграции
+- JWT-аутентификация (jjwt)
+- MapStruct, Lombok
+- Springdoc OpenAPI (Swagger UI)
 - Docker Compose
-- Java 17+ (или выше)
-- Gradle
-- Spring Boot 3+
 
-## Начало работы
-### Спецификация OpenAPI
-**Важно!** Для успешной интеграции фронтенда и бэкенда придерживайтесь OpenAPI-спецификации, описанной в файле `api/openapi.yaml` 
+## Запуск
 
-### Запуск базы данных
-В корне проекта находится файл `docker-compose.yml`, который поможет вам запустить БД PostgreSQL в докер-контейнере (и вам не придется устанавливать сервер БД локально)
-Для запуска используйте следующую команду:
+### Через Docker Compose
 
-```bash
-docker-compose up -d --force-recreate
-```
+```powershell
+# 1. Скопируйте шаблон переменных окружения и заполните значения
+copy .env.example .env
 
-**Важно:** Если вы уже запускали контейнер ранее без init-скрипта, обязательно используйте флаг `--force-recreate` для пересоздания контейнера с новой схемой.
-
-#### Параметры команды:
-- `up -d` - запуск контейнеров в фоновом режиме
-- `--force-recreate` - пересоздание контейнеров при необходимости (перезаписывает существующие)
-
-#### Альтернативные команды:
-
-**Обычный запуск (без пересоздания):**
-```bash
-docker-compose up -d
-```
-
-**Запуск с пересозданием и пересборкой:**
-```bash
-docker-compose up -d --force-recreate --build
-```
-
-После запуска, БД будет доступна локально со следующими параметрами:
-
-- **Хост:** localhost
-- **Порт:** 5432
-- **База данных:** eventify_db
-- **Пользователь:** postgres
-- **Пароль:** postgres
-
-
-**Остановка контейнеров:**
-```bash
-docker-compose down
-```
-
-**Остановка с удалением данных:**
-```bash
-docker-compose down -v
-```
-
-### Проверка статуса
-
-Для проверки статуса контейнеров:
-
-```bash
-docker-compose ps
-```
-
-Для просмотра логов:
-
-```bash
-docker-compose logs postgres
-```
-
-### Подключение к базе данных
-
-Для подключения к базе данных через psql:
-
-```bash
-docker exec -it eventify-postgres psql -U postgres -d eventify_db
-```
+# 2. Соберите и запустите
+docker compose up --build

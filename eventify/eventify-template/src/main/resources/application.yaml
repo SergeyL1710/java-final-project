@@ -3,9 +3,9 @@ spring:
     name: eventify
 
   datasource:
-    url: jdbc:postgresql://localhost:5432/eventify_db
-    username: postgres
-    password: postgres
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:eventify_db}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:postgres}
     driver-class-name: org.postgresql.Driver
 
   jpa:
@@ -21,20 +21,6 @@ spring:
     enabled: true
     locations: classpath:db/migration
 
-server:
-  port: 8080
-
-logging:
-  level:
-    org.hibernate.SQL: debug
-    org.springframework.security: debug
-
-management:
-  endpoints:
-    web:
-      exposure:
-        include: health,info,metrics
-
 jwt:
-  secret: ${JWT_SECRET:local-dev-secret-key-minimum-32-characters!!}
-  expiration: PT24H
+  secret: ${JWT_SECRET:dev-secret-key-for-local-run-minimum-32-characters!!}
+  expiration: ${JWT_EXPIRATION:PT24H}

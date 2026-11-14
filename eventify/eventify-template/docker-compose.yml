@@ -3,43 +3,35 @@ services:
     image: postgres:15
     container_name: eventify-postgres
     environment:
-      POSTGRES_DB: eventify_db
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     ports:
-      - "5432:5432"
+      - "${DB_PORT}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      - ./init-scripts:/docker-entrypoint-initdb.d
-    restart: unless-stopped
     healthcheck:
-      test: [ "CMD-SHELL", "pg_isready -U postgres -d eventify_db" ]
-      interval: 10s
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
       timeout: 5s
       retries: 5
 
-  # Фронтенд с реальным бэкендом (порт 8080 должен быть свободен)
-  frontend-backend:
-    build:
-      context: ../booking-ui
-      args:
-        REACT_APP_USE_MOCKS: "false"
-        REACT_APP_API_URL: "http://host.docker.internal:8080"
+  app:
+    build: .
+    container_name: eventify-app
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: ${POSTGRES_DB}
+      DB_USERNAME: ${POSTGRES_USER}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_EXPIRATION: ${JWT_EXPIRATION}
     ports:
-      - "3000:80"
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
-    profiles:
-      - docker-backend
-    healthcheck:
-      test: [ "CMD-SHELL", "wget -q --spider http://127.0.0.1/health || exit 1" ]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-
-networks:
-  default:
-    name: event-booking-network
+      - "8080:8080"
 
 volumes:
   postgres_data:

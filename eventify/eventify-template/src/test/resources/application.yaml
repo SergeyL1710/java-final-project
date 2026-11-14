@@ -1,0 +1,4 @@
+
+jwt:
+  secret: test-secret-key-minimum-32-characters!!
+  expiration: PT1H
