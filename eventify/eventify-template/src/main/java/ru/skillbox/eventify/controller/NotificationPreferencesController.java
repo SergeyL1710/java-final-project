@@ -10,7 +10,6 @@ import org.springframework.web.bind.annotation.*;
 import ru.skillbox.eventify.dto.NotificationPreferencesDto;
 import ru.skillbox.eventify.security.AuthenticatedUserService;
 import ru.skillbox.eventify.service.NotificationPreferencesService;
-import ru.skillbox.eventify.service.TelegramLinkService;
 
 @Tag(name = "User · Notifications", description = "Настройки уведомлений")
 @RestController
@@ -21,7 +20,6 @@ public class NotificationPreferencesController {
 
     private final NotificationPreferencesService preferencesService;
     private final AuthenticatedUserService authenticatedUserService;
-    private final TelegramLinkService telegramLinkService;
 
     @Operation(summary = "Мои настройки уведомлений")
     @GetMapping

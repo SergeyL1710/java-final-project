@@ -21,6 +21,7 @@ public class TelegramLinkService {
     private static final int CODE_LENGTH = 8;
 
     private final UserRepository userRepository;
+    private final Random random = new SecureRandom();
 
     /**
      * Генерирует одноразовый код для привязки Telegram.
@@ -39,7 +40,6 @@ public class TelegramLinkService {
     }
 
     private String generateRandomCode() {
-        Random random = new SecureRandom();
         StringBuilder sb = new StringBuilder(CODE_LENGTH);
         for (int i = 0; i < CODE_LENGTH; i++) {
             sb.append(CODE_ALPHABET.charAt(random.nextInt(CODE_ALPHABET.length())));

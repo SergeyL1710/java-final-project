@@ -1,6 +1,10 @@
 package ru.skillbox.eventify.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -9,6 +13,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import ru.skillbox.eventify.dto.BookingResponse;
 import ru.skillbox.eventify.dto.CreateBookingRequest;
+import ru.skillbox.eventify.dto.ErrorResponse;
 import ru.skillbox.eventify.dto.UpdateBookingRequest;
 import ru.skillbox.eventify.security.AuthenticatedUserService;
 import ru.skillbox.eventify.service.BookingService;
@@ -26,6 +31,15 @@ public class BookingController {
     private final AuthenticatedUserService authenticatedUserService;
 
     @Operation(summary = "Забронировать билеты")
+    @ApiResponses({
+            @ApiResponse(responseCode = "201", description = "Бронь успешно создана"),
+            @ApiResponse(responseCode = "400", description = "Некорректные параметры брони",
+                    content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+            @ApiResponse(responseCode = "409", description = "Недостаточно мест",
+                    content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+            @ApiResponse(responseCode = "403", description = "Пользователь не может создать бронь",
+                    content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+    })
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public BookingResponse createBooking(@Valid @RequestBody CreateBookingRequest request) {
