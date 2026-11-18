@@ -15,7 +15,7 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
      * GET /bookings — свои брони (спека отдаёт плоский массив, без пагинации)
      */
     @EntityGraph(attributePaths = "event")
-    List<Booking> findByUser(User user);
+    List<Booking> findByUserOrderByCreatedAtDesc(User user);
 
     /**
      * GET /admin/bookings — 4 комбинации фильтров eventId + unconfirmedOnly

@@ -73,7 +73,7 @@ public class BookingServiceImpl implements BookingService {
     public List<BookingResponse> getUserBookings(Long userId) {
         var user = userRepository.findById(userId).orElseThrow(
                 () -> new ResourceNotFoundException("Пользователь", userId));
-        return bookingRepository.findByUser(user).stream()
+        return bookingRepository.findByUserOrderByCreatedAtDesc(user).stream()
                 .map(bookingMapper::toResponse)
                 .toList();
     }
@@ -110,6 +110,8 @@ public class BookingServiceImpl implements BookingService {
             releaseTickets(booking.getEvent().getId(), -diff);
         }
         booking.setTicketCount(request.ticketCount());
+        // Дедлайн подтверждения отсчитывается заново от последнего изменения брони
+        booking.setExpiryTime(OffsetDateTime.now().plus(BOOKING_TTL));
         return bookingMapper.toResponse(booking);
     }
 
