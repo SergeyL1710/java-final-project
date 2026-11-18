@@ -9,7 +9,14 @@
 --   - Идемпотентность через WHERE NOT EXISTS по названию.
 --
 -- Обратный скрипт (down):
---   DELETE FROM events WHERE title IN (<названия из INSERT ниже>);
+--   DELETE FROM events WHERE title IN (
+--       'Поэтический вечер «Свет над Доном»',
+--       'Камерный концерт «Зимние струнные»',
+--       'Новогоднее цирковое шоу «Северное сияние»',
+--       'Стендап «Тёплый вечер в Авроре»',
+--       'Фестиваль «Джаз над Доном»',
+--       'Спектакль «Гранатовый браслет»'
+--   );
 -- ============================================================
 
 INSERT INTO events (title, description, date_time, total_tickets, available_tickets, cover_url, location_id)

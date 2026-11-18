@@ -21,6 +21,11 @@ spring:
     enabled: true
     locations: classpath:db/migration
 
+  security:
+    user:
+      name: disabled
+      password: disabled
+
 jwt:
   secret: ${JWT_SECRET:dev-secret-key-for-local-run-minimum-32-characters!!}
   expiration: ${JWT_EXPIRATION:PT24H}

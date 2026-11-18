@@ -8,8 +8,8 @@ import ru.skillbox.eventify.entity.Booking;
 @Mapper(componentModel = "spring")
 public interface BookingMapper {
 
-    @Mapping(target = "event", source = "event")
-    @Mapping(target = "timezone", expression = "java(booking.getEvent().getDateTime().getOffset().toString())")
+    @Mapping(target = "timezone",
+            expression = "java(java.time.ZoneId.systemDefault().getId())")
     BookingResponse toResponse(Booking booking);
 }
 

@@ -8,23 +8,23 @@
 --   - Индексы: по имени локации (поиск), по location_id у мероприятий (JOIN).
 --
 -- Обратный скрипт (down):
---   DROP INDEX IF EXISTS idx_events_location_id;
+--   DROP INDEX IF EXISTS events_location_id_idx;
 --   ALTER TABLE events DROP COLUMN IF EXISTS location_id;
---   DROP INDEX IF EXISTS idx_locations_name;
+--   DROP INDEX IF EXISTS locations_name_idx;
 --   DROP TABLE IF EXISTS locations;
 -- ============================================================
 
 CREATE TABLE locations (
-    id          BIGSERIAL PRIMARY KEY,
+    id          BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     name        VARCHAR(255) NOT NULL,
     address     VARCHAR(500) NOT NULL,
     capacity    INT CHECK (capacity > 0),
     created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
-CREATE INDEX idx_locations_name ON locations (name);
+CREATE INDEX locations_name_idx ON locations (name);
 
 ALTER TABLE events
     ADD COLUMN location_id BIGINT REFERENCES locations (id) ON DELETE SET NULL;
 
-CREATE INDEX idx_events_location_id ON events (location_id);
+CREATE INDEX events_location_id_idx ON events (location_id);
