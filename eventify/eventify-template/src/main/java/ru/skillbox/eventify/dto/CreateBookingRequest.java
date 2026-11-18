@@ -5,5 +5,5 @@ import jakarta.validation.constraints.NotNull;
 
 public record CreateBookingRequest(
         @NotNull Long eventId,
-        @Min(1) Integer ticketCount) {
+        @NotNull @Min(1) Integer ticketCount) {
 }
