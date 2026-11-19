@@ -143,29 +143,31 @@ class EventServiceImplTest {
     // ---------- updateEvent: главная бизнес-ветка ----------
 
     @Test
-    @DisplayName("Обновление: totalTickets >= забронированных — места пересчитаны корректно")
-    void updateEvent_changeTotal_recalculatesAvailable() {
+    @DisplayName("Обновление: totalTickets — атомарный UPDATE, save не вызывается")
+    void updateEvent_changeTotal_atomicUpdate() {
         when(eventRepository.findById(EVENT_ID)).thenReturn(Optional.of(event));
+        when(eventRepository.updateTotalTickets(EVENT_ID, 40)).thenReturn(1);
 
         service.updateEvent(EVENT_ID, new EventUpdateRequest(
                 null, null, null, 40, null));
 
-        assertThat(event.getTotalTickets()).isEqualTo(40);
-        assertThat(event.getAvailableTickets()).isEqualTo(10);
+        verify(eventRepository).updateTotalTickets(EVENT_ID, 40);
+        verify(eventRepository, never()).save(any(Event.class));
     }
 
     @Test
-    @DisplayName("Обновление: totalTickets меньше забронированных — 409, данные не меняются")
+    @DisplayName("Обновление: UPDATE не прошёл (меньше забронированных) — 409")
     void updateEvent_totalBelowOccupied_throws() {
         when(eventRepository.findById(EVENT_ID)).thenReturn(Optional.of(event));
+        when(eventRepository.updateTotalTickets(EVENT_ID, 25)).thenReturn(0);
 
         assertThatThrownBy(() -> service.updateEvent(EVENT_ID,
                 new EventUpdateRequest(
                         null, null, null, 25, null)))
-                .isInstanceOf(ConflictException.class);
+                .isInstanceOf(ConflictException.class)
+                .hasMessageContaining("забронированных");
 
-        assertThat(event.getTotalTickets()).isEqualTo(50);
-        assertThat(event.getAvailableTickets()).isEqualTo(20);
+        verify(eventRepository, never()).save(any(Event.class));
     }
 
     @Test
@@ -177,7 +179,8 @@ class EventServiceImplTest {
                 "Новое название", null, null, null, null));
 
         assertThat(event.getTotalTickets()).isEqualTo(50);
-        verify(eventRepository, never()).save(any());
+        verify(eventRepository, never()).updateTotalTickets(anyLong(), anyInt());
+        verify(eventRepository, never()).save(any(Event.class));
     }
 
     @Test
@@ -225,3 +228,4 @@ class EventServiceImplTest {
                 .isInstanceOf(ResourceNotFoundException.class);
     }
 }
+

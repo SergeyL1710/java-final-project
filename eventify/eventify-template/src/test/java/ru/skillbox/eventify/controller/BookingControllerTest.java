@@ -16,6 +16,7 @@ import ru.skillbox.eventify.dto.EventResponse;
 import ru.skillbox.eventify.entity.User;
 import ru.skillbox.eventify.entity.UserRole;
 import ru.skillbox.eventify.exception.BookingAlreadyConfirmedException;
+import ru.skillbox.eventify.exception.BookingExpiredException;
 import ru.skillbox.eventify.exception.NotEnoughTicketsException;
 import ru.skillbox.eventify.exception.ResourceNotFoundException;
 import ru.skillbox.eventify.repository.UserRepository;
@@ -281,6 +282,22 @@ class BookingControllerTest {
                 .andExpect(jsonPath("$.code").value("NOT_FOUND"));
     }
 
+    @Test
+    @DisplayName("Изменение брони: истекла — 409")
+    void updateBooking_expiredBooking_returns409() throws Exception {
+        when(bookingService.updateBooking(eq(BOOKING_ID), eq(USER_ID), any()))
+                .thenThrow(new BookingExpiredException(BOOKING_ID));
+
+        mockMvc.perform(put("/bookings/{id}", BOOKING_ID)
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"ticketCount": 5}
+                                """))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("CONFLICT"));
+    }
+
     // ---------- cancelBooking ----------
 
     @Test
@@ -327,6 +344,16 @@ class BookingControllerTest {
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.code").value("NOT_FOUND"));
+    }
+
+    @Test
+    @DisplayName("Отмена брони: истекла — 204, отмена разрешена, места вернёт сервис")
+    void cancelBooking_expiredBooking_returns204() throws Exception {
+        mockMvc.perform(delete("/bookings/{id}", BOOKING_ID)
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isNoContent());
+
+        verify(bookingService).cancelBooking(BOOKING_ID, USER_ID);
     }
 
     private BookingResponse bookingResponse(boolean confirmed) {

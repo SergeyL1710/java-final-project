@@ -200,6 +200,22 @@ class BookingServiceImplTest {
                 .isInstanceOf(AccessDeniedException.class);
     }
 
+    @Test
+    @DisplayName("Истёкшую бронь обновлять нельзя — места и запись не трогаются")
+    void updateBooking_expired_throws() {
+        booking.setExpiryTime(OffsetDateTime.now().minus(TTL));
+        when(bookingRepository.findById(BOOKING_ID)).thenReturn(Optional.of(booking));
+
+        assertThatThrownBy(() -> service.updateBooking(BOOKING_ID, USER_ID,
+                new UpdateBookingRequest(5)))
+                .isInstanceOf(BookingExpiredException.class);
+
+        verify(eventRepository, never()).tryReserveTickets(anyLong(), anyInt());
+        verify(eventRepository, never()).incrementAvailableTickets(anyLong(), anyInt());
+        assertThat(booking.getTicketCount()).isEqualTo(2);
+        assertThat(booking.getExpiryTime()).isBefore(OffsetDateTime.now()); // дедлайн не продлён
+    }
+
     // ---------- cancelBooking ----------
 
     @Test
@@ -234,6 +250,19 @@ class BookingServiceImplTest {
         assertThatThrownBy(() -> service.cancelBooking(BOOKING_ID, USER_ID))
                 .isInstanceOf(BookingAlreadyConfirmedException.class);
         verify(bookingRepository, never()).delete(any());
+    }
+
+    @Test
+    @DisplayName("Истёкшую бронь отменить можно — места возвращаются, запись удаляется")
+    void cancelBooking_expired_ok() {
+        booking.setExpiryTime(OffsetDateTime.now().minus(TTL));
+        when(bookingRepository.findById(BOOKING_ID)).thenReturn(Optional.of(booking));
+
+        service.cancelBooking(BOOKING_ID, USER_ID);
+
+        InOrder order = inOrder(eventRepository, bookingRepository);
+        order.verify(eventRepository).incrementAvailableTickets(EVENT_ID, 2);
+        order.verify(bookingRepository).delete(booking);
     }
 
     // ---------- confirmBooking ----------

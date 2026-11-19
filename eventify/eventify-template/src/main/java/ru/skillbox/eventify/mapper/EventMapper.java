@@ -25,13 +25,12 @@ public interface EventMapper {
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "createdAt", ignore = true)
     @Mapping(target = "availableTickets", ignore = true)
+    @Mapping(target = "totalTickets", ignore = true)
     @Mapping(target = "title", nullValuePropertyMappingStrategy =
             NullValuePropertyMappingStrategy.IGNORE)
     @Mapping(target = "description", nullValuePropertyMappingStrategy =
             NullValuePropertyMappingStrategy.IGNORE)
     @Mapping(target = "dateTime", nullValuePropertyMappingStrategy =
-            NullValuePropertyMappingStrategy.IGNORE)
-    @Mapping(target = "totalTickets", nullValuePropertyMappingStrategy =
             NullValuePropertyMappingStrategy.IGNORE)
     @Mapping(target = "coverUrl", nullValuePropertyMappingStrategy =
             NullValuePropertyMappingStrategy.IGNORE)

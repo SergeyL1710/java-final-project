@@ -34,7 +34,7 @@ public class BookingServiceImpl implements BookingService {
     /**
      * Дедлайн подтверждения брони
      */
-    private static final Duration BOOKING_TTL = Duration.ofMinutes(15);
+    private static final Duration BOOKING_TTL = Duration.ofMinutes(2);
 
     private final BookingRepository bookingRepository;
     private final EventRepository eventRepository;
@@ -98,6 +98,9 @@ public class BookingServiceImpl implements BookingService {
         }
         if (Boolean.TRUE.equals(booking.getConfirmed())) {
             throw new BookingAlreadyConfirmedException(id);
+        }
+        if (booking.getExpiryTime().isBefore(OffsetDateTime.now())) {
+            throw new BookingExpiredException(id);
         }
         int diff = request.ticketCount() - booking.getTicketCount();
         if (diff > 0) {

@@ -69,15 +69,18 @@ public class EventServiceImpl implements EventService {
         eventMapper.updateEntity(event, request);
 
         if (request.totalTickets() != null) {
-            int occupied = event.getTotalTickets() - event.getAvailableTickets();
-            if (request.totalTickets() < occupied) {
+            int updated = eventRepository.updateTotalTickets(id, request.totalTickets());
+            if (updated == 0) {
+                int occupied = event.getTotalTickets() - event.getAvailableTickets();
                 throw new ConflictException(
                         "Нельзя уменьшить число мест ниже уже забронированных (" + occupied + ")");
             }
-            event.setTotalTickets(request.totalTickets());
-            event.setAvailableTickets(request.totalTickets() - occupied);
         }
-        return eventMapper.toResponse(event);
+
+        // clearAutomatically очистил контекст — перечитываем свежее состояние для ответа
+        Event fresh = eventRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Мероприятие", id));
+        return eventMapper.toResponse(fresh);
     }
 
     @Override

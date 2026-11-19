@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import ru.skillbox.eventify.entity.Booking;
 import ru.skillbox.eventify.entity.User;
 
+import java.time.OffsetDateTime;
 import java.util.List;
 
 public interface BookingRepository extends JpaRepository<Booking, Long> {
@@ -33,5 +34,7 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
     Page<Booking> findAll(Pageable pageable); // уже есть в JpaRepository, оставлен для читаемости
 
     boolean existsByEventId(Long eventId);
+
+    List<Booking> findByConfirmedFalseAndExpiryTimeBefore(OffsetDateTime now);
 }
 
