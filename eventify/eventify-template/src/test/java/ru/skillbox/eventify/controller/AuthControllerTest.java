@@ -1,7 +1,6 @@
 package ru.skillbox.eventify.controller;
 
-import ru.skillbox.eventify.exception.RegisterValidationException;
-import tools.jackson.databind.ObjectMapper;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.TestConfiguration;
@@ -15,19 +14,24 @@ import ru.skillbox.eventify.dto.AuthResponse;
 import ru.skillbox.eventify.dto.LoginRequest;
 import ru.skillbox.eventify.dto.RegisterRequest;
 import ru.skillbox.eventify.exception.InvalidCredentialsException;
+import ru.skillbox.eventify.exception.RegisterValidationException;
+import ru.skillbox.eventify.exception.UserAlreadyExistsException;
 import ru.skillbox.eventify.security.JwtAuthenticationFilter;
 import ru.skillbox.eventify.security.JwtService;
 import ru.skillbox.eventify.service.AuthService;
+import tools.jackson.databind.ObjectMapper;
 
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @WebMvcTest(AuthController.class)
 @Import({SecurityConfig.class, JwtAuthenticationFilter.class, JwtService.class})
 class AuthControllerTest {
+
+    private static final String EMAIL = "user@example.com";
+    private static final String PASSWORD = "password123";
 
     @Autowired
     MockMvc mockMvc;
@@ -38,28 +42,26 @@ class AuthControllerTest {
     @MockitoBean
     AuthService authService;
 
-    // JwtService читает @Value из application.yaml — для тестов задаём явно
-    @TestConfiguration
-    static class TestJwtProperties {
-        // свойство из тестового application.yaml, см. ниже
-    }
+    // ---------- register ----------
 
     @Test
-    void registerReturnsTokenAndRole() throws Exception {
+    @DisplayName("Регистрация: валидные данные — 201, токен и роль в ответе")
+    void register_validRequest_returns201() throws Exception {
         when(authService.register(any(RegisterRequest.class)))
                 .thenReturn(new AuthResponse("jwt-token", "USER"));
 
         mockMvc.perform(post("/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(
-                                new RegisterRequest("user@example.com", "password123"))))
+                                new RegisterRequest(EMAIL, PASSWORD))))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.token").value("jwt-token"))
                 .andExpect(jsonPath("$.role").value("USER"));
     }
 
     @Test
-    void registerWithInvalidDataReturns404() throws Exception {
+    @DisplayName("Регистрация: некорректные данные — 404 по спеке")
+    void register_invalidData_returns404() throws Exception {
         when(authService.register(any(RegisterRequest.class)))
                 .thenThrow(new RegisterValidationException("Ошибка валидации логина или пароля"));
 
@@ -73,16 +75,73 @@ class AuthControllerTest {
     }
 
     @Test
-    void loginWithInvalidCredentialsReturns401() throws Exception {
+    @DisplayName("Регистрация: email уже занят — 409")
+    void register_duplicateEmail_returns409() throws Exception {
+        when(authService.register(any(RegisterRequest.class)))
+                .thenThrow(new UserAlreadyExistsException(EMAIL));
+
+        mockMvc.perform(post("/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(
+                                new RegisterRequest(EMAIL, PASSWORD))))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("CONFLICT"));
+    }
+
+    @Test
+    @DisplayName("Регистрация: битый JSON — 400, сервис не вызван")
+    void register_malformedJson_returns400() throws Exception {
+        mockMvc.perform(post("/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{не-json"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"));
+
+        verifyNoInteractions(authService);
+    }
+
+    // ---------- login ----------
+
+    @Test
+    @DisplayName("Вход: валидные данные — 200, токен и роль в ответе")
+    void login_validCredentials_returns200() throws Exception {
+        when(authService.login(any(LoginRequest.class)))
+                .thenReturn(new AuthResponse("jwt-token", "ADMIN"));
+
+        mockMvc.perform(post("/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(
+                                new LoginRequest(EMAIL, PASSWORD))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.token").value("jwt-token"))
+                .andExpect(jsonPath("$.role").value("ADMIN"));
+    }
+
+    @Test
+    @DisplayName("Вход: неверное имя пользователя или пароль — 401")
+    void login_invalidCredentials_returns401() throws Exception {
         when(authService.login(any(LoginRequest.class)))
                 .thenThrow(new InvalidCredentialsException());
 
         mockMvc.perform(post("/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(
-                                new LoginRequest("user@example.com", "wrongpass"))))
+                                new LoginRequest(EMAIL, "wrongpass"))))
                 .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.code").value("UNAUTHORIZED"));
+                .andExpect(jsonPath("$.code").value("UNAUTHORIZED"))
+                .andExpect(jsonPath("$.message")
+                        .value("Неверное имя пользователя или пароль"));
+    }
+
+    @Test
+    @DisplayName("Вход: битый JSON — 400, сервис не вызван")
+    void login_malformedJson_returns400() throws Exception {
+        mockMvc.perform(post("/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{не-json"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"));
+
+        verifyNoInteractions(authService);
     }
 }
-

@@ -10,7 +10,7 @@ import java.time.OffsetDateTime;
 public record EventUpdateRequest(
         @NotBlank @Size(max = 100) String title,
         String description,
-        @NotNull OffsetDateTime dateTime,
-        @Min(1) Integer totalTickets,
+        OffsetDateTime dateTime,      // @NotNull снят: null = «не менять»
+        @Min(1) Integer totalTickets, // null = «не менять», минимум 1 по спеке
         String coverUrl) {
 }

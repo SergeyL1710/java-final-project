@@ -21,8 +21,9 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(BusinessException.class)
     public ResponseEntity<ErrorResponse> handleBusiness(BusinessException ex) {
-        return build(HttpStatus.valueOf(toHttpStatus(ex.getCode()).value()),
-                ex.getCode(), ErrorResponse.Level.WARNING, ex.getMessage(), null);
+        return build(toHttpStatus(ex.getCode()),
+                ex.getCode(),
+                ErrorResponse.Level.WARNING, ex.getMessage(), null);
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

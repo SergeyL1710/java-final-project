@@ -2,6 +2,7 @@ package ru.skillbox.eventify.dto;
 
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonValue;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -18,6 +19,11 @@ public class ErrorResponse {
     private List<ErrorDetail> details;
 
     public enum Level {
-        INFO, WARNING, ERROR
+        INFO, WARNING, ERROR;
+
+        @JsonValue
+        public String lowerCase() {
+            return name().toLowerCase();
+        }
     }
 }
