@@ -21,7 +21,7 @@ import ru.skillbox.eventify.service.TelegramLinkService;
 @RestController
 @RequestMapping("/user")
 @RequiredArgsConstructor
-@SecurityRequirement(name = "bearerAuth")
+@SecurityRequirement(name = "userAuth")
 public class UserController {
 
     private final TelegramLinkService telegramLinkService;

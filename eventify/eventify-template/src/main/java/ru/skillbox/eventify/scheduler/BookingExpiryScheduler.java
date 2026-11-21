@@ -25,13 +25,17 @@ public class BookingExpiryScheduler {
     public void releaseExpiredBookings() {
         List<Booking> expired = bookingRepository
                 .findByConfirmedFalseAndExpiryTimeBefore(OffsetDateTime.now());
+        int released = 0;
         for (Booking booking : expired) {
-            eventRepository.incrementAvailableTickets(
-                    booking.getEvent().getId(), booking.getTicketCount());
-            bookingRepository.delete(booking);
+            int deleted = bookingRepository.deleteIfUnconfirmed(booking.getId());
+            if (deleted > 0) {
+                eventRepository.incrementAvailableTickets(
+                        booking.getEvent().getId(), booking.getTicketCount());
+                released++;
+            }
         }
-        if (!expired.isEmpty()) {
-            log.info("Истекло броней: {}, места возвращены", expired.size());
+        if (released > 0) {
+            log.info("Истекло броней: {}, места возвращены", released);
         }
     }
 }

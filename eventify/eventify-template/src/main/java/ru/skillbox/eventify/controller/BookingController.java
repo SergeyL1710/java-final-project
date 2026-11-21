@@ -24,7 +24,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/bookings")
 @RequiredArgsConstructor
-@SecurityRequirement(name = "bearerAuth")
+@SecurityRequirement(name = "userAuth")
 public class BookingController {
 
     private final BookingService bookingService;

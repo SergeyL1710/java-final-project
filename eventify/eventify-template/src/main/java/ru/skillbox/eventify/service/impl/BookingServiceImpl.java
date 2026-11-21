@@ -34,7 +34,7 @@ public class BookingServiceImpl implements BookingService {
     /**
      * Дедлайн подтверждения брони
      */
-    private static final Duration BOOKING_TTL = Duration.ofMinutes(2);
+    private static final Duration BOOKING_TTL = Duration.ofMinutes(15);
 
     private final BookingRepository bookingRepository;
     private final EventRepository eventRepository;

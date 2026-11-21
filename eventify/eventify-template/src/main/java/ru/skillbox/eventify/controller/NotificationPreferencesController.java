@@ -20,7 +20,7 @@ import ru.skillbox.eventify.service.NotificationPreferencesService;
 @RestController
 @RequestMapping("/user/notifications")
 @RequiredArgsConstructor
-@SecurityRequirement(name = "bearerAuth")
+@SecurityRequirement(name = "userAuth")
 public class NotificationPreferencesController {
 
     private final NotificationPreferencesService preferencesService;
