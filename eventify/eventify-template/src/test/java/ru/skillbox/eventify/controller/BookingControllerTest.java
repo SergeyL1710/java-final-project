@@ -30,10 +30,10 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(BookingController.class)
 @Import({SecurityConfig.class, JwtAuthenticationFilter.class, JwtService.class,
@@ -145,8 +145,8 @@ class BookingControllerTest {
         mockMvc.perform(post("/bookings")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                            {"eventId": 1, "ticketCount": 2}
-                            """))
+                                {"eventId": 1, "ticketCount": 2}
+                                """))
                 .andExpect(status().isUnauthorized());
 
         verifyNoInteractions(bookingService);

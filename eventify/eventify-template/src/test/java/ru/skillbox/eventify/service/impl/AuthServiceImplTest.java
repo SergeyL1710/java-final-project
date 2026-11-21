@@ -12,6 +12,7 @@ import ru.skillbox.eventify.dto.AuthResponse;
 import ru.skillbox.eventify.dto.LoginRequest;
 import ru.skillbox.eventify.dto.RegisterRequest;
 import ru.skillbox.eventify.entity.User;
+import ru.skillbox.eventify.entity.UserRole;
 import ru.skillbox.eventify.exception.InvalidCredentialsException;
 import ru.skillbox.eventify.exception.RegisterValidationException;
 import ru.skillbox.eventify.exception.UserAlreadyExistsException;
@@ -76,6 +77,7 @@ class AuthServiceImplTest {
         verify(userRepository).save(captor.capture());
         assertThat(captor.getValue().getPasswordHash()).isEqualTo(HASH);
         assertThat(captor.getValue().getPasswordHash()).isNotEqualTo(PASSWORD);
+        assertThat(captor.getValue().getRole()).isEqualTo(UserRole.USER);
     }
 
     @Test

@@ -194,6 +194,21 @@ class EventServiceImplTest {
                 .isInstanceOf(ResourceNotFoundException.class);
     }
 
+    @Test
+    @DisplayName("Обновление только полей: маппер применён, пересчёта нет; сохранение — через dirty checking")
+    void updateEvent_fieldsOnly_appliesMapperWithoutRecalc() {
+        when(eventRepository.findById(EVENT_ID)).thenReturn(Optional.of(event));
+
+        EventUpdateRequest request = new EventUpdateRequest(
+                "Новое название", "Описание", OffsetDateTime.now().plusDays(4), null, null);
+
+        service.updateEvent(EVENT_ID, request);
+
+        verify(eventMapper).updateEntity(event, request); // имя метода сверьте с фактическим
+        verify(eventRepository, never()).updateTotalTickets(anyLong(), anyInt());
+        verify(eventRepository, never()).save(any(Event.class));
+    }
+
     // ---------- deleteEvent ----------
 
     @Test

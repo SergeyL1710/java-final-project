@@ -1,12 +1,12 @@
 package ru.skillbox.eventify.service;
 
-import java.time.OffsetDateTime;
-
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import ru.skillbox.eventify.dto.EventCreateRequest;
 import ru.skillbox.eventify.dto.EventResponse;
 import ru.skillbox.eventify.dto.EventUpdateRequest;
+
+import java.time.OffsetDateTime;
 
 public interface EventService {
 

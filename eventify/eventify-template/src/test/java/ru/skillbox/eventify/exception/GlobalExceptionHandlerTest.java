@@ -4,6 +4,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 import ru.skillbox.eventify.dto.ErrorResponse;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -68,5 +69,14 @@ class GlobalExceptionHandlerTest {
         assertThat(response.getBody().getCode()).isEqualTo("INTERNAL_ERROR");
         assertThat(response.getBody().getMessage()).isEqualTo("Внутренняя ошибка сервера");
         assertThat(response.getBody().getMessage()).doesNotContain("SQLSTATE");
+    }
+
+    @Test
+    @DisplayName("Отказ в доступе -> 403")
+    void accessDenied_mapsTo403() {
+        var response = handler.handleAccessDenied(new AccessDeniedException("нет прав"));
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
+        assertThat(response.getBody().getCode()).isEqualTo("FORBIDDEN");
     }
 }

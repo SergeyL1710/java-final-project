@@ -3,6 +3,5 @@ package ru.skillbox.eventify.dto;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 
-public record UpdateBookingRequest(
-        @NotNull @Min(1) Integer ticketCount) {
+public record UpdateBookingRequest(@NotNull @Min(1) Integer ticketCount) {
 }

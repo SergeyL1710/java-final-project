@@ -113,7 +113,7 @@ class BookingServiceImplTest {
     }
 
     @Test
-    @DisplayName("Создание брони: мероприятие не найдено — 404, мест не трогаем")
+    @DisplayName("Создание брони: мероприятие не найдено — 404, места не трогаем")
     void createBooking_eventNotFound() {
         when(eventRepository.findById(EVENT_ID)).thenReturn(Optional.empty());
 
@@ -152,6 +152,8 @@ class BookingServiceImplTest {
         verify(eventRepository).tryReserveTickets(EVENT_ID, 3);
         verify(eventRepository, never()).incrementAvailableTickets(anyLong(), anyInt());
         assertThat(booking.getTicketCount()).isEqualTo(5);
+        assertThat(booking.getExpiryTime())
+                .isCloseTo(OffsetDateTime.now().plus(TTL), within(2, ChronoUnit.SECONDS));
     }
 
     @Test
@@ -376,7 +378,7 @@ class BookingServiceImplTest {
     // ---------- getBooking: доступ по email ----------
 
     @Test
-    @DisplayName("Свой бронь доступен по email владельца")
+    @DisplayName("Свой бронь доступна по email владельца")
     void getBooking_ownBooking_ok() {
         when(bookingRepository.findById(BOOKING_ID)).thenReturn(Optional.of(booking));
 
@@ -386,7 +388,7 @@ class BookingServiceImplTest {
     }
 
     @Test
-    @DisplayName("Чужой бронь без прав админа — AccessDeniedException")
+    @DisplayName("Чужая бронь без прав админа — AccessDeniedException")
     void getBooking_foreignBooking_throws() {
         when(bookingRepository.findById(BOOKING_ID)).thenReturn(Optional.of(booking));
 
@@ -395,7 +397,7 @@ class BookingServiceImplTest {
     }
 
     @Test
-    @DisplayName("Админ может смотреть любой бронь")
+    @DisplayName("Админ может смотреть любую бронь")
     void getBooking_admin_ok() {
         when(bookingRepository.findById(BOOKING_ID)).thenReturn(Optional.of(booking));
 

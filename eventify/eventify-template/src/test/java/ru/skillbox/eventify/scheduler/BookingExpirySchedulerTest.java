@@ -14,7 +14,7 @@ import ru.skillbox.eventify.repository.EventRepository;
 import java.time.OffsetDateTime;
 import java.util.List;
 
-import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -31,34 +31,41 @@ class BookingExpirySchedulerTest {
     @InjectMocks
     private BookingExpiryScheduler scheduler;
 
-    @Test
-    @DisplayName("Истёкшие брони: места возвращаются, записи удаляются")
-    void releaseExpiredBookings_returnsTicketsAndDeletes() {
+    private Booking expiredBooking(int ticketCount) {
         Event event = new Event();
         event.setId(EVENT_ID);
+        Booking booking = new Booking();
+        booking.setId(BOOKING_ID);
+        booking.setEvent(event);
+        booking.setTicketCount(ticketCount);
+        booking.setConfirmed(false);
+        return booking;
+    }
 
-        Booking first = new Booking();
-        first.setId(BOOKING_ID);
-        first.setEvent(event);
-        first.setTicketCount(3);
-        first.setConfirmed(false);
-
-        Booking second = new Booking();
-        second.setId(BOOKING_ID + 1);
-        second.setEvent(event);
-        second.setTicketCount(2);
-        second.setConfirmed(false);
-
+    @Test
+    @DisplayName("Истёкшая бронь: условный DELETE удалил — места возвращены")
+    void releaseExpiredBookings_deleted_restoresTickets() {
+        Booking booking = expiredBooking(3);
         when(bookingRepository.findByConfirmedFalseAndExpiryTimeBefore(any(OffsetDateTime.class)))
-                .thenReturn(List.of(first, second));
+                .thenReturn(List.of(booking));
+        when(bookingRepository.deleteIfUnconfirmed(BOOKING_ID)).thenReturn(1);
 
         scheduler.releaseExpiredBookings();
 
         verify(eventRepository).incrementAvailableTickets(EVENT_ID, 3);
-        verify(eventRepository).incrementAvailableTickets(EVENT_ID, 2);
-        verify(bookingRepository).delete(first);
-        verify(bookingRepository).delete(second);
-        verifyNoMoreInteractions(eventRepository, bookingRepository);
+    }
+
+    @Test
+    @DisplayName("Гонка: бронь подтверждена между выборкой и удалением — DELETE вернул 0, места не тронуты")
+    void releaseExpiredBookings_deleteRejected_noRestore() {
+        Booking booking = expiredBooking(3);
+        when(bookingRepository.findByConfirmedFalseAndExpiryTimeBefore(any(OffsetDateTime.class)))
+                .thenReturn(List.of(booking));
+        when(bookingRepository.deleteIfUnconfirmed(BOOKING_ID)).thenReturn(0);
+
+        scheduler.releaseExpiredBookings();
+
+        verify(eventRepository, never()).incrementAvailableTickets(anyLong(), anyInt());
     }
 
     @Test
@@ -70,19 +77,7 @@ class BookingExpirySchedulerTest {
         scheduler.releaseExpiredBookings();
 
         verifyNoInteractions(eventRepository);
-        verify(bookingRepository, never()).delete(any());
-    }
-
-    @Test
-    @DisplayName("Подтверждённые брони не попадают в выборку — их удаляет только админ")
-    void releaseExpiredBookings_onlyUnconfirmed() {
-        // derived-запрос сам фильтрует по confirmed = false; тест фиксирует контракт метода:
-        // шедулер не обязан дополнительно проверять confirmed
-        when(bookingRepository.findByConfirmedFalseAndExpiryTimeBefore(any(OffsetDateTime.class)))
-                .thenReturn(List.of());
-
-        scheduler.releaseExpiredBookings();
-
-        verifyNoInteractions(eventRepository);
+        verify(bookingRepository, never()).deleteIfUnconfirmed(anyLong());
     }
 }
+
